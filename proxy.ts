@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
 // Everything under /portal (the resident intranet) and its API routes
 // requires a signed-in resident. Marketing pages stay public.
@@ -15,6 +16,14 @@ const isProtectedRoute = createRouteMatcher([
 
 export default clerkMiddleware(async (auth, req) => {
   if (isProtectedRoute(req)) {
+    if (req.nextUrl.pathname.startsWith("/api/")) {
+      const { userId } = await auth();
+      if (!userId) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      return;
+    }
+
     await auth.protect();
   }
 });
