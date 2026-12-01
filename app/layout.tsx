@@ -75,6 +75,15 @@ export default async function RootLayout({
               userButtonPopoverFooter: { display: "none" },
             },
           }}
+          localization={{
+            formFieldAction__forgotPassword: "Forgot username or password?",
+            signIn: {
+              forgotPassword: {
+                subtitle_email:
+                  "Enter the email address associated with your account to reset your password. If you have forgotten your username, contact admin@laconchitabeach.com.",
+              },
+            },
+          }}
         >
           {children}
         </ClerkProvider>

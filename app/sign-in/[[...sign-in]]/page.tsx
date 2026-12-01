@@ -19,6 +19,14 @@ export default function SignInPage() {
             },
           }}
         />
+        <p className="mt-5 text-center text-sm text-white">
+          <a
+            href="mailto:admin@laconchitabeach.com?subject=Account%20access%20help"
+            className="underline underline-offset-4 hover:text-white/80"
+          >
+            Forgot username or password?
+          </a>
+        </p>
       </div>
     </main>
   );
