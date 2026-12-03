@@ -87,8 +87,7 @@ export default async function PortalDashboard() {
       )}
 
       <div className="mt-5">
-        <RecentResidentPhotos photos={photos} />
-        <section>
+        <section className="mb-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg text-marina">Latest announcements</h2>
             <Link href="/portal/announcements" className="text-sm text-marina underline underline-offset-4">
@@ -153,6 +152,7 @@ export default async function PortalDashboard() {
             ))}
           </div>
         </section>
+        <RecentResidentPhotos photos={photos} />
         <section className="mt-10">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg text-marina">Upcoming events</h2>
