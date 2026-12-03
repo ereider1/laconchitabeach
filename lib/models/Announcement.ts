@@ -10,6 +10,8 @@ export interface IAnnouncement {
   status: "live" | "archived";
   imageDocumentId?: string;
   imageDocumentIds?: string[];
+  pdfDocumentId?: string | null;
+  pdfDocumentName?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +31,8 @@ const AnnouncementSchema = new Schema<IAnnouncement>(
     status: { type: String, enum: ["live", "archived"], default: "live" },
     imageDocumentId: { type: String },
     imageDocumentIds: { type: [String], default: undefined },
+    pdfDocumentId: { type: String },
+    pdfDocumentName: { type: String },
   },
   { timestamps: true }
 );

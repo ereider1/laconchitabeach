@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { getAnnouncementAuthorName } from "@/lib/announcementAuthor";
 import AnnouncementMediaCarousel from "@/components/AnnouncementMediaCarousel";
 import ResidentComments from "@/components/ResidentComments";
@@ -15,6 +16,8 @@ type Announcement = {
   createdAt: string;
   imageDocumentId?: string;
   imageDocumentIds?: string[];
+  pdfDocumentId?: string | null;
+  pdfDocumentName?: string | null;
 };
 
 export default function AnnouncementsClient({ isAdmin }: { isAdmin: boolean }) {
@@ -164,6 +167,15 @@ export default function AnnouncementsClient({ isAdmin }: { isAdmin: boolean }) {
                 </div>
                 <h3 className="mt-1 font-display text-xl text-ink">{a.title}</h3>
                 <p className="mt-2 text-sm text-ink/70">{a.body}</p>
+                {a.pdfDocumentId && (
+                  <a
+                    href={`/api/announcements/${a._id}/pdf`}
+                    className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-marina underline underline-offset-4"
+                  >
+                    <Download className="h-4 w-4" />
+                    {a.pdfDocumentName ?? "Download PDF"}
+                  </a>
+                )}
                 <p className="mt-3 text-xs text-ink/40">
                   {getAnnouncementAuthorName(a.authorName)} &middot; {new Date(a.createdAt).toLocaleDateString()}
                 </p>

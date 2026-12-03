@@ -50,6 +50,8 @@ export async function POST(req: NextRequest) {
     pinned: !!body.pinned,
     imageDocumentId: body.imageDocumentId || undefined,
     imageDocumentIds: Array.isArray(body.imageDocumentIds) ? body.imageDocumentIds : undefined,
+    pdfDocumentId: body.pdfDocumentId || undefined,
+    pdfDocumentName: body.pdfDocumentName || undefined,
     authorName: getAnnouncementAuthorName(user?.fullName ?? user?.username ?? "Board member"),
     authorClerkId: userId,
   });
@@ -71,7 +73,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "status must be live or archived" }, { status: 400 });
   }
 
-  const allowed = ["title", "body", "category", "pinned", "status", "imageDocumentId", "imageDocumentIds"];
+  const allowed = ["title", "body", "category", "pinned", "status", "imageDocumentId", "imageDocumentIds", "pdfDocumentId", "pdfDocumentName"];
   const fields: Record<string, unknown> = {};
   for (const key of allowed) {
     if (key in updates) fields[key] = updates[key];

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import Image from "next/image";
+import { Download } from "lucide-react";
 import { connectToDatabase } from "@/lib/mongodb";
 import Announcement from "@/lib/models/Announcement";
 import Event from "@/lib/models/Event";
@@ -49,6 +50,8 @@ export default async function PortalDashboard() {
     category: string;
     createdAt: string;
     imageDocumentIds: string[];
+    pdfDocumentId?: string | null;
+    pdfDocumentName?: string | null;
   }> = [];
   let events: Array<{ _id: string; title: string }> = [];
   let dbError = false;
@@ -138,6 +141,15 @@ export default async function PortalDashboard() {
                 </summary>
                 <div className="mt-3 border-t border-ink/10 pt-3">
                   <p className="text-sm text-ink/70">{a.body}</p>
+                  {a.pdfDocumentId && (
+                    <a
+                      href={`/api/announcements/${a._id}/pdf`}
+                      className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-marina underline underline-offset-4"
+                    >
+                      <Download className="h-4 w-4" />
+                      {a.pdfDocumentName ?? "Download PDF"}
+                    </a>
+                  )}
                   {a.imageDocumentIds.length > 0 && (
                     <div className="mt-4 max-w-md">
                       <AnnouncementMediaCarousel

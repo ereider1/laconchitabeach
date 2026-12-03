@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { upload } from "@vercel/blob/client";
-import { ImagePlus, X } from "lucide-react";
+import { Download, FileText, ImagePlus, X } from "lucide-react";
 import { getAnnouncementAuthorName } from "@/lib/announcementAuthor";
 import AnnouncementMediaCarousel from "@/components/AnnouncementMediaCarousel";
 
@@ -18,6 +18,8 @@ type Announcement = {
   createdAt: string;
   imageDocumentId?: string;
   imageDocumentIds?: string[];
+  pdfDocumentId?: string | null;
+  pdfDocumentName?: string | null;
 };
 
 type EditableFields = {
@@ -27,13 +29,15 @@ type EditableFields = {
   pinned: boolean;
   imageDocumentId?: string;
   imageDocumentIds?: string[];
+  pdfDocumentId?: string | null;
+  pdfDocumentName?: string | null;
 };
 
 function toEditableFields(a: Announcement): EditableFields {
-  return { title: a.title, body: a.body, category: a.category, pinned: a.pinned, imageDocumentId: a.imageDocumentId, imageDocumentIds: a.imageDocumentIds ?? (a.imageDocumentId ? [a.imageDocumentId] : []) };
+  return { title: a.title, body: a.body, category: a.category, pinned: a.pinned, imageDocumentId: a.imageDocumentId, imageDocumentIds: a.imageDocumentIds ?? (a.imageDocumentId ? [a.imageDocumentId] : []), pdfDocumentId: a.pdfDocumentId, pdfDocumentName: a.pdfDocumentName };
 }
 
-const emptyNew: EditableFields = { title: "", body: "", category: "general", pinned: false, imageDocumentId: undefined, imageDocumentIds: [] };
+const emptyNew: EditableFields = { title: "", body: "", category: "general", pinned: false, imageDocumentId: undefined, imageDocumentIds: [], pdfDocumentId: null, pdfDocumentName: null };
 const categories: Announcement["category"][] = ["general", "safety", "maintenance", "event"];
 
 export default function AdminAnnouncements() {
@@ -48,6 +52,7 @@ export default function AdminAnnouncements() {
   const [adding, setAdding] = useState(false);
   const [gallery, setGallery] = useState<Array<{ _id: string; title: string }>>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [postedAnnouncement, setPostedAnnouncement] = useState<Announcement | null>(null);
   const [sendingEmailBlast, setSendingEmailBlast] = useState(false);
@@ -100,6 +105,74 @@ export default function AdminAnnouncements() {
     } finally {
       setUploadingImage(false);
     }
+  }
+
+  async function uploadAnnouncementPdf(file: File): Promise<{ id: string; name: string } | null> {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setError("Please choose a PDF file.");
+      return null;
+    }
+    setUploadingPdf(true);
+    try {
+      const blob = await upload(file.name, file, { access: "private", handleUploadUrl: "/api/documents/upload" });
+      const res = await fetch("/api/admin/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: file.name, category: "other", fileUrl: blob.url }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed to upload PDF");
+      return { id: data.document._id as string, name: data.document.title as string };
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload PDF");
+      return null;
+    } finally {
+      setUploadingPdf(false);
+    }
+  }
+
+  function pdfPicker(fields: EditableFields, setFields: (fields: EditableFields) => void) {
+    return (
+      <div className="rounded-lg border border-ink/10 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-medium text-ink">Announcement PDF</p>
+          <label className="cursor-pointer rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink/70 hover:bg-sand/40">
+            <FileText className="mr-1 inline h-4 w-4" />
+            {uploadingPdf ? "Uploading…" : "Upload PDF"}
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              disabled={uploadingPdf}
+              onChange={async (event) => {
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                if (!file) return;
+                const uploaded = await uploadAnnouncementPdf(file);
+                if (uploaded) setFields({ ...fields, pdfDocumentId: uploaded.id, pdfDocumentName: uploaded.name });
+                input.value = "";
+              }}
+            />
+          </label>
+        </div>
+        {fields.pdfDocumentId && (
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-sand/40 px-3 py-2">
+            <span className="flex min-w-0 items-center gap-2 text-sm text-ink/70">
+              <FileText className="h-4 w-4 shrink-0" />
+              <span className="truncate">{fields.pdfDocumentName ?? "Announcement PDF"}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setFields({ ...fields, pdfDocumentId: null, pdfDocumentName: null })}
+              aria-label="Remove announcement PDF"
+              className="shrink-0 text-coral"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
   }
 
   function imagePicker(fields: EditableFields, setFields: (fields: EditableFields) => void) {
@@ -283,6 +356,7 @@ export default function AdminAnnouncements() {
           required
         />
         {imagePicker(newItem, setNewItem)}
+        {pdfPicker(newItem, setNewItem)}
         <div className="flex flex-wrap items-center gap-4">
           <select
             className="rounded-lg border border-ink/15 px-3 py-2 text-sm"
@@ -336,6 +410,7 @@ export default function AdminAnnouncements() {
                       onChange={(e) => setDraft({ ...draft, body: e.target.value })}
                     />
                     {imagePicker(draft, setDraft)}
+                    {pdfPicker(draft, setDraft)}
                     <div className="flex flex-wrap items-center gap-4">
                       <select
                         className="rounded-lg border border-ink/15 px-3 py-2 text-sm"
@@ -385,6 +460,15 @@ export default function AdminAnnouncements() {
                           {a.category} · {getAnnouncementAuthorName(a.authorName)}
                         </p>
                         <p className="mt-3 text-sm text-ink/70">{a.body}</p>
+                        {a.pdfDocumentId && (
+                          <a
+                            href={`/api/announcements/${a._id}/pdf`}
+                            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-marina underline underline-offset-4"
+                          >
+                            <Download className="h-4 w-4" />
+                            {a.pdfDocumentName ?? "Download PDF"}
+                          </a>
+                        )}
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
