@@ -6,6 +6,7 @@ import OutboundEmail from "@/lib/models/OutboundEmail";
 import { isAdmin } from "@/lib/isAdmin";
 import AdminEmailMessages from "@/components/AdminEmailMessages";
 import AdminEmailComposer from "@/components/AdminEmailComposer";
+import AdminZohoInbox from "@/components/AdminZohoInbox";
 
 export default async function AdminEmailsPage() {
   const { userId } = await auth();
@@ -29,6 +30,9 @@ export default async function AdminEmailsPage() {
         <AdminEmailComposer />
       </div>
 
+      <AdminZohoInbox />
+
+      <h3 className="mb-4 font-display text-xl text-ink">Website messages and sent email</h3>
       <AdminEmailMessages
         initialMessages={[
           ...messages.map((message) => ({

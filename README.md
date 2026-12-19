@@ -34,6 +34,16 @@ Use a sender address on a domain verified in Resend. Keep the API key out of sou
 Contact form submissions are also saved in MongoDB and available under Admin → Emails.
 New resident registration requests are emailed to `CONTACT_TO_EMAIL` and can be approved or denied from Admin → Profiles.
 
+## Zoho inbox
+
+Admin → Emails shows the latest 50 messages from the Zoho Inbox using a read-only IMAP connection. Enable IMAP for the Zoho mailbox. The IMAP host defaults to the Zoho SMTP host with its `smtp` prefix changed to `imap` (or `smtppro.zoho.com` if no SMTP host is configured); override it if Zoho specifies a different host for your account:
+
+```bash
+ZOHO_IMAP_HOST=your-account-imap-host
+```
+
+The inbox connection uses port 993 and reuses `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASSWORD` when `ZOHO_IMAP_USER` and `ZOHO_IMAP_PASSWORD` are not set. Set `ZOHO_IMAP_PORT` only if your account uses a different secure IMAP port, and keep mailbox credentials out of source control.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
