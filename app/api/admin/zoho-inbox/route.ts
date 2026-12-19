@@ -119,7 +119,25 @@ export async function GET() {
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
-    console.error("Unable to load the Zoho inbox.", error);
+    const responseText =
+      typeof error === "object" &&
+      error !== null &&
+      "responseText" in error &&
+      typeof error.responseText === "string"
+        ? error.responseText
+        : "";
+    console.error("Unable to load the Zoho inbox.", {
+      message: error instanceof Error ? error.message : "Unknown IMAP error",
+      responseText,
+    });
+    if (/invalid credentials|authentication failed/i.test(responseText)) {
+      return NextResponse.json(
+        {
+          error: "Zoho rejected the IMAP login. Set ZOHO_IMAP_USER to the full mailbox address and ZOHO_IMAP_PASSWORD to a Zoho app-specific password, then confirm IMAP is enabled.",
+        },
+        { status: 502 }
+      );
+    }
     return NextResponse.json(
       { error: "Unable to load Zoho Inbox. Check that IMAP is enabled and the mailbox settings are correct." },
       { status: 502 }

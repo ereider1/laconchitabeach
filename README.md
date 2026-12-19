@@ -44,6 +44,8 @@ ZOHO_IMAP_HOST=your-account-imap-host
 
 The inbox connection uses port 993 and reuses `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASSWORD` when `ZOHO_IMAP_USER` and `ZOHO_IMAP_PASSWORD` are not set. Set `ZOHO_IMAP_PORT` only if your account uses a different secure IMAP port, and keep mailbox credentials out of source control.
 
+If Zoho rejects the SMTP credentials for IMAP, set `ZOHO_IMAP_USER` to the full mailbox address and `ZOHO_IMAP_PASSWORD` to a Zoho app-specific password. Do not paste passwords into the admin page or chat.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
