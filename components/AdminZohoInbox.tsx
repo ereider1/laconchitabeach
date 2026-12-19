@@ -27,6 +27,12 @@ export default function AdminZohoInbox() {
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [replyingId, setReplyingId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [sendingId, setSendingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const busy = sendingId !== null || deletingId !== null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,6 +57,55 @@ export default function AdminZohoInbox() {
 
     return () => controller.abort();
   }, [refreshVersion]);
+
+  async function sendReply(message: ZohoInboxMessage) {
+    const reply = replyText.trim();
+    if (!reply) return;
+
+    setSendingId(message.id);
+    setError(null);
+    setSuccess(null);
+    try {
+      const response = await fetch("/api/admin/zoho-inbox", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: message.id, reply }),
+      });
+      const result: InboxResponse = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Unable to send this reply.");
+
+      setReplyingId(null);
+      setReplyText("");
+      setSuccess(`Reply sent to ${message.senderEmail}.`);
+    } catch (sendError) {
+      setError(sendError instanceof Error ? sendError.message : "Unable to send this reply.");
+    } finally {
+      setSendingId(null);
+    }
+  }
+
+  async function moveToTrash(message: ZohoInboxMessage) {
+    if (!confirm("Move this email to Zoho Trash? You can restore it from Trash later.")) return;
+
+    setDeletingId(message.id);
+    setError(null);
+    setSuccess(null);
+    try {
+      const response = await fetch(`/api/admin/zoho-inbox?id=${encodeURIComponent(message.id)}`, {
+        method: "DELETE",
+      });
+      const result: InboxResponse = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Unable to move this email to Trash.");
+
+      setMessages((currentMessages) => currentMessages.filter((current) => current.id !== message.id));
+      setReplyingId((current) => current === message.id ? null : current);
+      setSuccess("Email moved to Zoho Trash.");
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Unable to move this email to Trash.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   return (
     <section className="mb-8">
@@ -80,6 +135,7 @@ export default function AdminZohoInbox() {
       </div>
 
       {error && <p role="alert" className="mb-4 rounded-xl bg-coral/10 px-4 py-3 text-sm text-coral">{error}</p>}
+      {success && <p role="status" className="mb-4 rounded-xl bg-marina/10 px-4 py-3 text-sm text-marina">{success}</p>}
       {loading && messages.length === 0 && !error && (
         <p className="rounded-2xl bg-sand/55 px-5 py-8 text-sm text-ink/60">Loading Zoho Inbox…</p>
       )}
@@ -111,6 +167,62 @@ export default function AdminZohoInbox() {
                 <p className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-sand/30 px-4 py-3 text-sm leading-7 text-ink/85">
                   {message.message}
                 </p>
+                <div className="mt-4 flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      setSuccess(null);
+                      setReplyText("");
+                      setReplyingId((current) => current === message.id ? null : message.id);
+                    }}
+                    disabled={busy}
+                    className="rounded-full border border-marina/30 px-4 py-2 text-xs font-semibold text-marina transition hover:bg-sand/50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {replyingId === message.id ? "Cancel reply" : "Respond"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void moveToTrash(message)}
+                    disabled={busy}
+                    className="rounded-full border border-coral/30 px-4 py-2 text-xs font-semibold text-coral transition hover:bg-coral/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {deletingId === message.id ? "Moving…" : "Move to Trash"}
+                  </button>
+                </div>
+                {replyingId === message.id && (
+                  <form
+                    className="mt-4 border-t border-ink/10 pt-4"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void sendReply(message);
+                    }}
+                  >
+                    <label htmlFor={`zoho-reply-${message.id}`} className="mb-2 block text-sm font-semibold text-ink">
+                      Reply to {message.senderName} ({message.senderEmail})
+                    </label>
+                    <textarea
+                      id={`zoho-reply-${message.id}`}
+                      rows={5}
+                      maxLength={10_000}
+                      value={replyText}
+                      onChange={(event) => setReplyText(event.target.value)}
+                      placeholder="Write your reply…"
+                      className="w-full resize-y rounded-xl border border-marina/20 bg-white px-4 py-3 text-sm text-ink outline-none focus:border-marina focus:ring-1 focus:ring-marina"
+                      disabled={sendingId === message.id}
+                      required
+                    />
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={busy || !replyText.trim()}
+                        className="rounded-full bg-marina px-4 py-2 text-xs font-semibold text-white transition hover:bg-marina-light disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {sendingId === message.id ? "Sending…" : "Send Reply"}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </li>
             ))}
           </ul>
