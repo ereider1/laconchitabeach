@@ -9,6 +9,7 @@ type ZohoInboxMessage = {
   senderEmail: string;
   subject: string;
   message: string;
+  html?: string;
   receivedAt: string;
   dateTime: string | null;
 };
@@ -30,6 +31,7 @@ export default function AdminZohoInbox() {
   const [success, setSuccess] = useState<string | null>(null);
   const [replyingId, setReplyingId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [htmlOpenIds, setHtmlOpenIds] = useState<string[]>([]);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const busy = sendingId !== null || deletingId !== null;
@@ -167,6 +169,32 @@ export default function AdminZohoInbox() {
                 <p className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-sand/30 px-4 py-3 text-sm leading-7 text-ink/85">
                   {message.message}
                 </p>
+                {message.html && (
+                  <div className="mt-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHtmlOpenIds((currentIds) =>
+                          currentIds.includes(message.id)
+                            ? currentIds.filter((id) => id !== message.id)
+                            : [...currentIds, message.id]
+                        )
+                      }
+                      className="text-xs font-semibold text-marina underline underline-offset-2"
+                      aria-expanded={htmlOpenIds.includes(message.id)}
+                    >
+                      {htmlOpenIds.includes(message.id) ? "Hide HTML" : "View HTML"}
+                    </button>
+                    {htmlOpenIds.includes(message.id) && (
+                      <iframe
+                        title={`HTML email: ${message.subject}`}
+                        srcDoc={message.html}
+                        sandbox=""
+                        className="mt-3 h-[480px] w-full rounded-xl border border-ink/10 bg-white"
+                      />
+                    )}
+                  </div>
+                )}
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
                   <button
                     type="button"

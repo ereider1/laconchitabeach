@@ -140,7 +140,7 @@ export async function GET() {
             : null;
         const date = receivedAt && !Number.isNaN(receivedAt.getTime()) ? receivedAt : null;
         const sender = parsed.from;
-        const body = parsed.text?.trim() || (parsed.html ? "HTML email — open Zoho Mail to view its content." : "(No message body)");
+        const body = parsed.text?.trim() || (parsed.html ? "This email contains HTML content." : "(No message body)");
 
         return {
           id: `${uidValidity}:${message.uid}`,
@@ -148,6 +148,7 @@ export async function GET() {
           senderEmail: sender?.address ?? "",
           subject: parsed.subject || "(No subject)",
           message: body.slice(0, MAX_BODY_LENGTH),
+          html: parsed.html,
           receivedAt: date?.toLocaleString() ?? "Date unavailable",
           dateTime: date?.toISOString() ?? null,
         };
