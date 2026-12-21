@@ -31,6 +31,8 @@ import PageSectionVisibilityToggle from "@/components/PageSectionVisibilityToggl
 import SavedPageSections from "@/components/SavedPageSections";
 import { defaultCommunityPreparednessContent, type CommunityPreparednessContent } from "@/lib/communityPreparedness";
 import { defaultHomePageContent, isHomePageContent, type HomePageContent } from "@/lib/homePageContent";
+import { defaultDonatePageContent, isDonatePageContent, type DonatePageContent } from "@/lib/donatePageContent";
+import DonatePageContentPreview from "@/components/DonatePageContent";
 import { isImageCollectionLayout } from "@/lib/pageSectionLayouts";
 import type { PageSectionVisibility } from "@/lib/pageSectionVisibility";
 import { PAGE_SECTION_SLOTS } from "@/lib/pageSectionSlots";
@@ -77,9 +79,12 @@ export default function PageBuilder() {
   const [preparednessSaving, setPreparednessSaving] = useState(false);
   const [homePageContent, setHomePageContent] = useState<HomePageContent>(defaultHomePageContent);
   const [homePageSaving, setHomePageSaving] = useState(false);
+  const [donatePageContent, setDonatePageContent] = useState<DonatePageContent>(defaultDonatePageContent);
+  const [originalDonatePageContent, setOriginalDonatePageContent] = useState<DonatePageContent>(defaultDonatePageContent);
+  const [donatePageSaving, setDonatePageSaving] = useState(false);
   const [homeImageTarget, setHomeImageTarget] = useState<"headerLogoUrl" | "heroImageUrl" | "lifeImageUrl" | "aboutImageUrl">("heroImageUrl");
   const homeImageInputRef = useRef<HTMLInputElement>(null);
-  const [activeTab, setActiveTab] = useState<"home" | "about">("home");
+  const [activeTab, setActiveTab] = useState<"home" | "about" | "donate">("home");
 
   // View state: 'list' | 'create' | 'edit'
   const [view, setView] = useState<"list" | "choose" | "create" | "edit">("list");
@@ -126,6 +131,7 @@ export default function PageBuilder() {
   const hasUnsavedChanges =
     JSON.stringify(homePageContent) !== JSON.stringify(originalHomePageContent) ||
     JSON.stringify(aboutContent) !== JSON.stringify(originalAboutContent) ||
+    JSON.stringify(donatePageContent) !== JSON.stringify(originalDonatePageContent) ||
     JSON.stringify(preparednessContent) !== JSON.stringify(originalPreparednessContent) ||
     dirtySectionIds.size > 0 ||
     ((view === "create" || view === "edit") && getFormSnapshot() !== originalFormSnapshot);
@@ -285,6 +291,11 @@ export default function PageBuilder() {
         setHomePageContent(defaultHomePageContent);
         setOriginalHomePageContent(defaultHomePageContent);
       }
+      const loadedDonatePageContent = data.donatePageContent && isDonatePageContent(data.donatePageContent)
+        ? { ...defaultDonatePageContent, ...data.donatePageContent }
+        : defaultDonatePageContent;
+      setDonatePageContent(loadedDonatePageContent);
+      setOriginalDonatePageContent(loadedDonatePageContent);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -330,6 +341,28 @@ export default function PageBuilder() {
       return false;
     } finally {
       setHomePageSaving(false);
+    }
+  }
+
+  async function saveDonatePageContent(): Promise<boolean> {
+    setDonatePageSaving(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/page-builder", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settingKey: "donate-page-content", value: donatePageContent }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Failed to save Donate page content");
+      setOriginalDonatePageContent(donatePageContent);
+      showSuccess("Donate page content saved successfully.");
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save Donate page content");
+      return false;
+    } finally {
+      setDonatePageSaving(false);
     }
   }
 
@@ -778,6 +811,9 @@ export default function PageBuilder() {
       }
       if (JSON.stringify(aboutContent) !== JSON.stringify(originalAboutContent)) {
         if (!(await saveAboutContent())) return;
+      }
+      if (JSON.stringify(donatePageContent) !== JSON.stringify(originalDonatePageContent)) {
+        if (!(await saveDonatePageContent())) return;
       }
       if (JSON.stringify(preparednessContent) !== JSON.stringify(originalPreparednessContent)) {
         if (!(await savePreparednessContent())) return;
@@ -1275,10 +1311,11 @@ export default function PageBuilder() {
       {/* ----------------- VIEW: LIST / DASHBOARD ----------------- */}
       {view === "list" && (
         <div className="mt-6 space-y-8">
-          <div className="grid grid-cols-2 gap-1 rounded-2xl border border-marina/15 bg-sand/40 p-1 sm:gap-2 sm:p-1.5" role="tablist" aria-label="Choose a page to edit">
+          <div className="grid grid-cols-3 gap-1 rounded-2xl border border-marina/15 bg-sand/40 p-1 sm:gap-2 sm:p-1.5" role="tablist" aria-label="Choose a page to edit">
             {([
               ["home", "Home Page"],
               ["about", "About Page"],
+              ["donate", "Donate Page"],
             ] as const).map(([tab, label]) => (
               <button
                 key={tab}
@@ -1299,10 +1336,12 @@ export default function PageBuilder() {
             <p className="text-xs leading-relaxed text-ink/60">
               {activeTab === "home"
                 ? "Edit text and links in place, change the page images, then Save Home Page. Preparedness content has its own save control."
-                : "About page copy and imagery are shown in context. Click any text block to edit it directly."}
+                : activeTab === "about"
+                  ? "About page copy and imagery are shown in context. Click any text block to edit it directly."
+                  : "Donate page copy is shown in context. Click text to edit it, and use the list controls to add or remove items."}
             </p>
             <a
-              href={activeTab === "home" ? "/" : "/about"}
+              href={activeTab === "home" ? "/" : activeTab === "about" ? "/about" : "/donate"}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-10 items-center rounded-full border border-marina/30 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-marina transition hover:bg-sand"
@@ -1318,6 +1357,17 @@ export default function PageBuilder() {
               >
                 <Check className="h-4 w-4" />
                 {homePageSaving ? "Saving..." : "Save Home Page"}
+              </button>
+            )}
+            {activeTab === "donate" && (
+              <button
+                type="button"
+                onClick={() => void saveDonatePageContent()}
+                disabled={donatePageSaving}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-marina px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white transition hover:bg-marina-light disabled:opacity-60"
+              >
+                <Check className="h-4 w-4" />
+                {donatePageSaving ? "Saving..." : "Save Donate Page"}
               </button>
             )}
           </div>
@@ -1693,6 +1743,19 @@ export default function PageBuilder() {
             {renderSlot("about-above-footer")}
             </div>
             {renderSiteFooter()}
+            </div>
+          )}
+
+          {activeTab === "donate" && (
+            <div className="overflow-hidden rounded-2xl border border-marina/20 bg-white shadow-sm">
+              {renderSiteHeader()}
+              <div aria-label="Donate page full-page preview">
+                <DonatePageContentPreview
+                  content={donatePageContent}
+                  onChange={setDonatePageContent}
+                />
+              </div>
+              {renderSiteFooter()}
             </div>
           )}
 

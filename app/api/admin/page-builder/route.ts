@@ -8,6 +8,7 @@ import { isPageSectionVisibility } from "@/lib/pageSectionVisibility";
 import { isPageSectionSlot } from "@/lib/pageSectionSlots";
 import { isImageCollectionLayout, isPageSectionLayout } from "@/lib/pageSectionLayouts";
 import { isHomePageContent } from "@/lib/homePageContent";
+import { isDonatePageContent } from "@/lib/donatePageContent";
 
 // 1. GET: Fetch sections and page content
 export async function GET() {
@@ -23,12 +24,14 @@ export async function GET() {
   const aboutSetting = await GlobalSettings.findOne({ key: "about-page-content" }).lean();
   const preparednessSetting = await GlobalSettings.findOne({ key: "community-preparedness-content" }).lean();
   const homepageSetting = await GlobalSettings.findOne({ key: "home-page-content" }).lean();
+  const donateSetting = await GlobalSettings.findOne({ key: "donate-page-content" }).lean();
 
   return NextResponse.json({
     sections,
     aboutContent: aboutSetting?.value ?? null,
     preparednessContent: preparednessSetting?.value ?? null,
     homePageContent: homepageSetting?.value ?? null,
+    donatePageContent: donateSetting?.value ?? null,
   });
 }
 
@@ -162,6 +165,23 @@ export async function PATCH(req: NextRequest) {
     } catch (error) {
       console.error("Failed to save Home page content:", error);
       return NextResponse.json({ error: "Failed to save Home page content" }, { status: 500 });
+    }
+  }
+
+  if (body.settingKey === "donate-page-content") {
+    if (!isDonatePageContent(body.value)) {
+      return NextResponse.json({ error: "Donate page content is invalid" }, { status: 400 });
+    }
+    try {
+      const updatedSetting = await GlobalSettings.findOneAndUpdate(
+        { key: "donate-page-content" },
+        { value: body.value },
+        { upsert: true, new: true },
+      );
+      return NextResponse.json({ ok: true, donatePageContent: updatedSetting.value });
+    } catch (error) {
+      console.error("Failed to save Donate page content:", error);
+      return NextResponse.json({ error: "Failed to save Donate page content" }, { status: 500 });
     }
   }
 
