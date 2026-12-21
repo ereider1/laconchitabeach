@@ -17,6 +17,8 @@ export default function CustomImageCollection({ layout, images, eyebrow, title, 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const selectedImage = selectedImageIndex === null ? null : images[selectedImageIndex] ?? null;
+  const isGallery = layout === "image-gallery";
+  const showMobileGalleryCarousel = isGallery && images.length > 1;
 
   useEffect(() => {
     if (selectedImageIndex === null) return;
@@ -89,14 +91,16 @@ export default function CustomImageCollection({ layout, images, eyebrow, title, 
           </div>
         )}
 
-        <div className={layout === "image-carousel" ? "relative px-10 sm:px-12" : ""}>
-          {layout === "image-carousel" && images.length > 1 && (
+        <div className={layout === "image-carousel" ? "relative px-10 sm:px-12" : showMobileGalleryCarousel ? "relative" : ""}>
+          {(layout === "image-carousel" || showMobileGalleryCarousel) && images.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={() => moveCarousel(-1)}
                 aria-label="Previous image"
-                className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-full border border-ink/15 bg-white p-2 text-ink shadow-sm transition hover:bg-ink/5"
+                className={`absolute top-1/2 z-10 -translate-y-1/2 rounded-full border border-ink/15 p-2 text-ink shadow-sm transition hover:bg-ink/5 ${
+                  isGallery ? "left-2 bg-white/90 sm:hidden" : "left-0 bg-white"
+                }`}
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -104,7 +108,9 @@ export default function CustomImageCollection({ layout, images, eyebrow, title, 
                 type="button"
                 onClick={() => moveCarousel(1)}
                 aria-label="Next image"
-                className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-full border border-ink/15 bg-white p-2 text-ink shadow-sm transition hover:bg-ink/5"
+                className={`absolute top-1/2 z-10 -translate-y-1/2 rounded-full border border-ink/15 p-2 text-ink shadow-sm transition hover:bg-ink/5 ${
+                  isGallery ? "right-2 bg-white/90 sm:hidden" : "bg-white"
+                }`}
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -113,11 +119,13 @@ export default function CustomImageCollection({ layout, images, eyebrow, title, 
           <div
             ref={carouselRef}
             className={
-              layout === "image-gallery"
-                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+              isGallery
+                ? showMobileGalleryCarousel
+                  ? "flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3"
+                  : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
                 : "flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3"
             }
-            aria-label={layout === "image-gallery" ? "Image gallery" : "Image carousel"}
+            aria-label={isGallery ? "Image gallery" : "Image carousel"}
           >
             {images.map((image, index) => (
               <button
@@ -126,8 +134,10 @@ export default function CustomImageCollection({ layout, images, eyebrow, title, 
                 onClick={() => setSelectedImageIndex(index)}
                 aria-label={`View image ${index + 1} of ${images.length}`}
                 className={`group relative block overflow-hidden rounded-2xl bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-marina focus-visible:ring-offset-2 ${
-                  layout === "image-gallery"
-                    ? "aspect-[4/3] w-full"
+                  isGallery
+                    ? showMobileGalleryCarousel
+                      ? "aspect-[4/3] w-[85%] shrink-0 snap-center sm:w-full sm:shrink"
+                      : "aspect-[4/3] w-full"
                     : "aspect-[4/3] w-[85%] shrink-0 snap-center sm:w-[65%] lg:w-[48%]"
                 }`}
               >
@@ -135,7 +145,13 @@ export default function CustomImageCollection({ layout, images, eyebrow, title, 
                   src={image}
                   alt={title ? `${title} — image ${index + 1}` : `Gallery image ${index + 1}`}
                   fill
-                  sizes={layout === "image-gallery" ? "(max-width: 768px) 100vw, 33vw" : "(max-width: 768px) 85vw, 50vw"}
+                  sizes={
+                    isGallery
+                      ? showMobileGalleryCarousel
+                        ? "(max-width: 640px) 85vw, (max-width: 1024px) 50vw, 33vw"
+                        : "(max-width: 768px) 100vw, 33vw"
+                      : "(max-width: 768px) 85vw, 50vw"
+                  }
                   className="object-cover transition duration-300 group-hover:scale-[1.02]"
                   unoptimized
                 />
