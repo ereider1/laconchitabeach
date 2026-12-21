@@ -83,6 +83,12 @@ export default async function HomePage() {
                   >
                     {homePageContent.heroLinkText}
                   </Link>
+                  <Link
+                    href="/donate"
+                    className="rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-marina transition hover:bg-sand"
+                  >
+                    Donate
+                  </Link>
                 </div>
               </div>
               <WeatherDisclosurePanel>
