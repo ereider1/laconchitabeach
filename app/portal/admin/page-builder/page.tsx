@@ -437,7 +437,7 @@ export default function PageBuilder() {
       const response = await fetch("/api/admin/documents");
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not load gallery");
-      setGalleryPhotos((data.documents ?? []).filter((photo: { title?: string; fileUrl?: string }) => photo.fileUrl && photo.title?.match(/\.(avif|gif|jpe?g|png|webp)$/i)));
+      setGalleryPhotos((data.documents ?? []).filter((photo: { category?: string; title?: string; fileUrl?: string }) => photo.category === "gallery" && photo.fileUrl));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load gallery");
     } finally {

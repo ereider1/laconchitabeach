@@ -5,7 +5,7 @@ import Image from "next/image";
 import { upload } from "@vercel/blob/client";
 import { Grid2X2, Images, List, Search, Trash2, Upload, X } from "lucide-react";
 
-type Photo = { _id: string; title: string; fileUrl: string; createdAt: string };
+type Photo = { _id: string; title: string; fileUrl: string; category: string; createdAt: string };
 type UploadItem = {
   id: string;
   file: File;
@@ -37,7 +37,7 @@ export default function AdminPhotoGallery() {
       const response = await fetch("/api/admin/documents");
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not load photos");
-      setPhotos((data.documents as Photo[]).filter((photo) => photo.title.match(/\.(avif|gif|jpe?g|png|webp)$/i)));
+      setPhotos((data.documents as Photo[]).filter((photo) => photo.category === "gallery" && photo.fileUrl));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load photos");
     } finally {

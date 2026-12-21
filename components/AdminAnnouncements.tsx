@@ -78,7 +78,7 @@ export default function AdminAnnouncements() {
     const res = await fetch("/api/admin/documents");
     if (!res.ok) return;
     const data = await res.json();
-    setGallery((data.documents ?? []).filter((doc: { category: string; title: string }) => doc.category === "gallery" && /\.(avif|gif|jpe?g|png|webp)$/i.test(doc.title)));
+    setGallery((data.documents ?? []).filter((doc: { category: string; fileUrl: string }) => doc.category === "gallery" && doc.fileUrl));
   }
 
   useEffect(() => {
