@@ -104,10 +104,13 @@ export default async function CustomPageSections({
           const publicImages = (imageUrls?.length ? imageUrls : imageUrl ? [imageUrl] : [])
             .map(getPublicImageUrl)
             .filter(Boolean);
+          const collectionLayout =
+            eyebrow === "La Conchita Community Spark of Love" ? "image-carousel" : layout;
+
           return (
             <CustomImageCollection
               key={String(_id)}
-              layout={layout}
+              layout={collectionLayout}
               images={publicImages}
               eyebrow={eyebrow}
               title={title}
