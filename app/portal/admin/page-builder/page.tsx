@@ -278,8 +278,9 @@ export default function PageBuilder() {
       setPreparednessContent(loadedPreparednessContent);
       setOriginalPreparednessContent(loadedPreparednessContent);
       if (data.homePageContent && isHomePageContent(data.homePageContent)) {
-        setHomePageContent(data.homePageContent);
-        setOriginalHomePageContent(data.homePageContent);
+        const loadedHomePageContent = { ...defaultHomePageContent, ...data.homePageContent };
+        setHomePageContent(loadedHomePageContent);
+        setOriginalHomePageContent(loadedHomePageContent);
       } else {
         setHomePageContent(defaultHomePageContent);
         setOriginalHomePageContent(defaultHomePageContent);
@@ -1387,7 +1388,22 @@ export default function PageBuilder() {
                 </section>
                 {renderSlot("below-hero")}
 
-                <section className="bg-white px-6 py-14 sm:px-10 sm:py-16">
+                <div className="flex justify-end bg-sand/50 px-6 py-3">
+                  <button
+                    type="button"
+                    aria-pressed={homePageContent.servicesVisible !== false}
+                    onClick={() =>
+                      updateHomePageField("servicesVisible", homePageContent.servicesVisible === false)
+                    }
+                    className="rounded-full border border-marina/30 px-4 py-2 text-[9px] font-bold uppercase tracking-wider text-marina transition hover:bg-white"
+                  >
+                    {homePageContent.servicesVisible === false ? "Show Services Section" : "Hide Services Section"}
+                  </button>
+                </div>
+                <section
+                  hidden={homePageContent.servicesVisible === false}
+                  className="bg-white px-6 py-14 sm:px-10 sm:py-16"
+                >
                   <div className="mx-auto max-w-6xl">
                     <div className="mx-auto mb-9 max-w-2xl text-center">
                       <InlineEditableText label="Services eyebrow" value={homePageContent.servicesEyebrow} onChange={(value) => updateHomePageField("servicesEyebrow", value)} className="eyebrow text-marina" />

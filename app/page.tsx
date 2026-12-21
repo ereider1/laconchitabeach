@@ -116,7 +116,10 @@ export default async function HomePage() {
 
         <CustomPageSections slot="below-hero" isLoggedIn={!!userId} isResident={isResident} />
 
-        <section className="bg-white px-6 py-20 sm:px-10">
+        <section
+          hidden={homePageContent.servicesVisible === false}
+          className="bg-white px-6 py-20 sm:px-10"
+        >
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto mb-12 max-w-2xl text-center">
               <p className="eyebrow text-marina">{homePageContent.servicesEyebrow}</p>

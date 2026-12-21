@@ -17,6 +17,7 @@ export type HomePageContent = {
   servicesEyebrow: string;
   servicesTitle: string;
   servicesDescription: string;
+  servicesVisible?: boolean;
   services: Array<{
     title: string;
     description: string;
@@ -68,6 +69,7 @@ export const defaultHomePageContent: HomePageContent = {
   servicesTitle: "Everything close to home",
   servicesDescription:
     "One simple place for the information, resources, and small moments that keep our beach community connected.",
+  servicesVisible: true,
   services: [
     {
       title: "Announcements",
@@ -182,6 +184,7 @@ export function isHomePageContent(value: unknown): value is HomePageContent {
   ];
 
   return (
+    (!("servicesVisible" in content) || typeof content.servicesVisible === "boolean") &&
     stringFields.every((field) => typeof content[field] === "string") &&
     Array.isArray(content.services) &&
     content.services.length <= 12 &&
