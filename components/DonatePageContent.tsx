@@ -111,6 +111,14 @@ export default function DonatePageContent({ content, onChange }: Props) {
             >
               Donate with Zelle
             </button>
+            <a
+              href="https://www.paypal.com/donate/?hosted_button_id=MERN9MCHR2BZY"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex w-full justify-center rounded-full bg-[#003087] px-3 py-2.5 text-xs font-bold text-white transition hover:bg-[#001f5b]"
+            >
+              Donate with PayPal
+            </a>
             {onChange && (
               <div className="mt-3 space-y-2">
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-ink/55">
