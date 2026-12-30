@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import InlineEditableText from "@/components/InlineEditableText";
 import type { DonatePageContent as DonatePageContentType } from "@/lib/donatePageContent";
 
@@ -12,6 +12,29 @@ type Props = {
 
 export default function DonatePageContent({ content, onChange }: Props) {
   const [qrImageUrlDraft, setQrImageUrlDraft] = useState(content.qrImageUrl);
+  const [zelleDialogOpen, setZelleDialogOpen] = useState(false);
+  const [zelleCopyStatus, setZelleCopyStatus] = useState("");
+  const zelleDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = zelleDialogRef.current;
+    if (!dialog) return;
+
+    if (zelleDialogOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!zelleDialogOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [zelleDialogOpen]);
+
+  async function copyZelleEmail() {
+    try {
+      await navigator.clipboard.writeText(content.email);
+      setZelleCopyStatus("Zelle email copied.");
+    } catch {
+      setZelleCopyStatus("Copy unavailable. Select and copy the email above.");
+    }
+  }
 
   function text<K extends keyof DonatePageContentType>(
     field: K,
@@ -78,14 +101,16 @@ export default function DonatePageContent({ content, onChange }: Props) {
             <figcaption className="mt-2 text-center text-xs font-semibold uppercase tracking-[0.12em] text-ink/55">
               {text("qrCaption", "QR code caption", "inline-block")}
             </figcaption>
-            <a
-              href="https://www.zellepay.com/"
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => {
+                setZelleCopyStatus("");
+                setZelleDialogOpen(true);
+              }}
               className="mt-3 inline-flex w-full justify-center rounded-full bg-marina px-3 py-2.5 text-xs font-bold text-white transition hover:bg-marina-light"
             >
               Donate with Zelle
-            </a>
+            </button>
             {onChange && (
               <div className="mt-3 space-y-2">
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-ink/55">
@@ -354,6 +379,80 @@ export default function DonatePageContent({ content, onChange }: Props) {
           )}
         </section>
       </article>
+      <dialog
+        ref={zelleDialogRef}
+        aria-labelledby="zelle-payment-title"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setZelleDialogOpen(false);
+          }
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          setZelleDialogOpen(false);
+        }}
+        onClose={() => setZelleDialogOpen(false)}
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-marina/15 bg-white p-0 text-ink shadow-2xl backdrop:bg-deep-ocean/60"
+      >
+        <div className="p-6 sm:p-8">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="eyebrow">Quick and secure</p>
+              <h2 id="zelle-payment-title" className="mt-1 text-2xl font-bold text-marina">
+                Donate with Zelle
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setZelleDialogOpen(false)}
+              className="rounded-full border border-marina/20 px-3 py-1.5 text-sm font-semibold text-ink/70 hover:bg-sand"
+            >
+              Close
+            </button>
+          </div>
+
+          <p className="mt-4 leading-7 text-ink/70">
+            Send your donation from your bank or credit union app. Choose Zelle, then scan the
+            code or use the recipient email below.
+          </p>
+
+          <figure className="mx-auto mt-5 w-fit rounded-xl border border-marina/10 bg-white p-3">
+            <Image
+              src={content.qrImageUrl}
+              alt="Zelle payment QR code for La Conchita"
+              width={1460}
+              height={1460}
+              className="h-40 w-40"
+              unoptimized
+            />
+            <figcaption className="mt-2 text-center text-xs text-ink/55">
+              Scan with your bank&apos;s Zelle feature
+            </figcaption>
+          </figure>
+
+          <div className="mt-5 rounded-xl bg-sand p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink/55">Zelle email</p>
+            <p className="mt-1 break-all font-semibold text-ink">{content.email}</p>
+            <button
+              type="button"
+              onClick={() => void copyZelleEmail()}
+              className="mt-3 rounded-full bg-marina px-4 py-2 text-sm font-bold text-white transition hover:bg-marina-light"
+            >
+              Copy Zelle email
+            </button>
+            <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink/70">
+              {zelleCopyStatus}
+            </p>
+          </div>
+
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-ink/70 marker:font-bold marker:text-marina">
+            <li>Open Zelle in your bank or credit union app and choose Send.</li>
+            <li>Scan the QR code, or enter the email above as the recipient.</li>
+            <li>Enter your donation amount and review the recipient details before sending.</li>
+          </ol>
+        </div>
+      </dialog>
     </>
   );
 }
