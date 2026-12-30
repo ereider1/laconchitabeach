@@ -78,6 +78,14 @@ export default function DonatePageContent({ content, onChange }: Props) {
             <figcaption className="mt-2 text-center text-xs font-semibold uppercase tracking-[0.12em] text-ink/55">
               {text("qrCaption", "QR code caption", "inline-block")}
             </figcaption>
+            <a
+              href="https://www.zellepay.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex w-full justify-center rounded-full bg-marina px-3 py-2.5 text-xs font-bold text-white transition hover:bg-marina-light"
+            >
+              Donate with Zelle
+            </a>
             {onChange && (
               <div className="mt-3 space-y-2">
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-ink/55">
