@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Users,
   LayoutTemplate,
+  ClipboardList,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,6 +33,7 @@ const tiles: Array<{
   { href: "/portal/admin/page-builder", label: "Page Builder", icon: LayoutTemplate, bg: "bg-dune" },
   { href: "/portal/admin/emails", label: "Emails", icon: Mail, bg: "bg-marina" },
   { href: "/portal/admin/photo-gallery", label: "Photo Gallery", icon: Images, bg: "bg-coral" },
+  { href: "/portal/admin/tasks", label: "Tasks", icon: ClipboardList, bg: "bg-driftwood" },
 ];
 
 export default function AdminNavGrid({ pendingRegistrationCount = 0, pendingPhotoCount = 0 }: { pendingRegistrationCount?: number; pendingPhotoCount?: number }) {
